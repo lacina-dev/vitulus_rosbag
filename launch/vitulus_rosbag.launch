@@ -1,0 +1,13 @@
+<launch>
+  <!-- Path to the recorder definitions YAML -->
+  <arg name="config"
+       default="$(find vitulus_rosbag)/config/recorders.yaml" />
+
+  <node name="vitulus_rosbag_node"
+        pkg="vitulus_rosbag"
+        type="vitulus_rosbag_node.py"
+        output="screen"
+        respawn="false">
+    <param name="config" value="$(arg config)" />
+  </node>
+</launch>

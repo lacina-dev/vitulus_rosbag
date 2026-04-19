@@ -1,0 +1,42 @@
+# -------------------------------------------------------------------
+# vitulus_rosbag — recorder configuration
+# -------------------------------------------------------------------
+# rosbag_base_dir : root directory; each recorder writes to a subdir
+# compression     : lz4 (fast, good ratio) | bz2 (slow, best ratio) | none
+# node_namespace  : ROS topic prefix for all control topics
+# -------------------------------------------------------------------
+
+rosbag_base_dir: "/home/vitulus/rosbags"
+compression: "lz4"
+node_namespace: "vitulus_rosbag"
+
+recorders:
+
+  # ----------------------------------------------------------------
+  # D435 RGB-D camera
+  #   start : rostopic pub /vitulus_rosbag/d435/record std_msgs/Bool "data: true"
+  #   stop  : rostopic pub /vitulus_rosbag/d435/record std_msgs/Bool "data: false"
+  #   fps   : rostopic pub /vitulus_rosbag/d435/set_fps std_msgs/Float32 "data: 10.0"
+  #   status: rostopic echo /vitulus_rosbag/d435/status
+  # ----------------------------------------------------------------
+  - name: "d435"
+    description: "Intel RealSense D435 — color + aligned depth + camera_info"
+    subdir: "d435"
+    default_fps: 5.0
+    type: "vitulus_rosbag.recorders.d435_recorder.D435Recorder"
+    topics:
+      - /d435/color/image_raw
+      - /d435/aligned_depth_to_color/image_raw
+      - /d435/color/camera_info
+
+  # ----------------------------------------------------------------
+  # Template for future recorder types — uncomment and customise:
+  # ----------------------------------------------------------------
+  # - name: "lidar"
+  #   description: "RPLiDAR 2D scan"
+  #   subdir: "lidar"
+  #   default_fps: 10.0
+  #   # type: "vitulus_rosbag.recorders.lidar_recorder.LidarRecorder"
+  #   topics:
+  #     - /rplidar/scan
+  #     - /rplidar/scan_filtered
