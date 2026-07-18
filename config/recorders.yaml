@@ -30,6 +30,48 @@ recorders:
       - /d435/color/camera_info
 
   # ----------------------------------------------------------------
+  # GNSS forensics — heading variance band, fix quality, pose ownership.
+  # Added 2026-07-06 after a mis-orientation incident had NO recorded
+  # heading-variance history (only the UI readout).
+  #   start : rostopic pub /vitulus_rosbag/gnss/record std_msgs/Bool "data: true"
+  #   stop  : rostopic pub /vitulus_rosbag/gnss/record std_msgs/Bool "data: false"
+  # ----------------------------------------------------------------
+  - name: "gnss"
+    description: "GNSS forensics — navpvt both receivers, navheading (yaw var), odom_status"
+    subdir: "gnss"
+    default_fps: 5.0
+    topics:
+      - /gnss/navpvt
+      - /gnss_heading/navpvt
+      - /gnss_heading/navheading
+      - /gnss_heading/navrelposned
+      - /nav_tf/odom_status
+      - /odometry/gps
+      # NOTE: /nav_tf/odom_fused mirrors the navsat product, it is NOT the
+      # robot's pose belief — the EKF outputs below are (lesson from the
+      # 2026-07-06 21-36 bag, where the actual pose was unrecorded):
+      - /odometry/ekf_wheel_nav_odom
+      - /odometry/ekf_wheel_odom
+      - /odometry/robot_map_odom
+      # Pose-ownership / arbitration forensics (added 2026-07-18): the
+      # bridge/loc status strings, the shadow bridge preview, the gloc tracker
+      # status, and every set_map_pose channel (which source corrected map->odom
+      # and when — dock/tracker/rtabmap arbitration).
+      - /nav_tf/bridge_status
+      - /nav_tf/loc_status
+      - /nav_tf/odom_bridge_preview
+      - /gloc/track_status
+      - /nav_tf/set_map_pose
+      - /nav_tf/set_map_pose_dock
+      - /nav_tf/set_map_pose_tracker
+      - /nav_tf/set_map_pose_rtabmap
+      # Raw lidar for post-hoc relocalisation checks. NOTE: no per-topic throttle
+      # exists (recorder_base throttles ALL topics to default_fps), so /scan is
+      # subsampled to ~5 Hz here — bounded, but still the dominant contributor to
+      # this recorder's bag size (full scans vs the tiny status/pose topics above).
+      - /scan
+
+  # ----------------------------------------------------------------
   # Template for future recorder types — uncomment and customise:
   # ----------------------------------------------------------------
   # - name: "lidar"
