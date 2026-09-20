@@ -2,11 +2,12 @@
 # vitulus_rosbag — recorder configuration
 # -------------------------------------------------------------------
 # rosbag_base_dir : root directory; each recorder writes to a subdir
+#                   ("~" = home of the user running the node)
 # compression     : lz4 (fast, good ratio) | bz2 (slow, best ratio) | none
 # node_namespace  : ROS topic prefix for all control topics
 # -------------------------------------------------------------------
 
-rosbag_base_dir: "/home/vitulus/rosbags"
+rosbag_base_dir: "~/rosbags"
 compression: "lz4"
 node_namespace: "vitulus_rosbag"
 

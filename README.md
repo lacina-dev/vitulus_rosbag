@@ -47,7 +47,7 @@ Files are named `<name>_YYYY-MM-DD_HH-MM-SS.bag` and compressed with **LZ4**
 Output directory layout:
 
 ```
-/home/vitulus/rosbags/
+~/rosbags/
 └── d435/
     ├── d435_2026-04-10_14-30-00.bag
     └── d435_2026-04-10_15-01-42.bag
@@ -104,8 +104,8 @@ rostopic echo /vitulus_rosbag/d435/status
 ### Inspect a recorded bag
 
 ```bash
-rosbag info /home/vitulus/rosbags/d435/<filename>.bag
-rosbag play  /home/vitulus/rosbags/d435/<filename>.bag
+rosbag info ~/rosbags/d435/<filename>.bag
+rosbag play  ~/rosbags/d435/<filename>.bag
 ```
 
 ---
@@ -170,7 +170,7 @@ The new recorder is then controlled at `/vitulus_rosbag/lidar/record`, etc.
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `rosbag_base_dir` | `/home/vitulus/rosbags` | Root output directory |
+| `rosbag_base_dir` | `~/rosbags` | Root output directory |
 | `compression` | `lz4` | `lz4` / `bz2` / `none` |
 | `node_namespace` | `vitulus_rosbag` | ROS topic prefix |
 | `recorders[].name` | — | Short identifier (used in topic names and file names) |

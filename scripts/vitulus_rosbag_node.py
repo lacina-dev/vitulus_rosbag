@@ -20,6 +20,7 @@ Adding a recorder type
 """
 
 import importlib
+import os
 import sys
 
 import rospy
@@ -53,7 +54,8 @@ def main():
         rospy.logfatal(f'[vitulus_rosbag] Cannot load config "{config_path}": {exc}')
         sys.exit(1)
 
-    base_dir    = cfg.get('rosbag_base_dir', '/home/vitulus/rosbags')
+    # '~' is expanded, so the default follows the robot user's home
+    base_dir    = os.path.abspath(os.path.expanduser(cfg.get('rosbag_base_dir', '~/rosbags')))
     compression = cfg.get('compression', 'lz4')
     node_ns     = cfg.get('node_namespace', 'vitulus_rosbag')
 
