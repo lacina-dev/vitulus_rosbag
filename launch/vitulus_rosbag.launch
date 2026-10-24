@@ -6,7 +6,7 @@
   <node name="vitulus_rosbag_node"
         pkg="vitulus_rosbag"
         type="vitulus_rosbag_node.py"
-        output="screen"
+        output="log"
         respawn="false">
     <param name="config" value="$(arg config)" />
   </node>
