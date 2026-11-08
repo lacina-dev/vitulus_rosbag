@@ -73,6 +73,46 @@ recorders:
       - /scan
 
   # ----------------------------------------------------------------
+  # Terrain / traversability (vitulus_traversability, added 2026-11-08):
+  # the clouds the traversability map is built from, everything needed to
+  # replay it (TF, odometry sources, IMU, wheels, lidar), the depth image.
+  #   start : rostopic pub /vitulus_rosbag/terrain/record std_msgs/Bool "data: true"
+  #   stop  : rostopic pub /vitulus_rosbag/terrain/record std_msgs/Bool "data: false"
+  # NOTE: recorder_base throttles EVERY topic to default_fps and drops
+  # messages closer than 1/fps apart, which would lose /tf messages (many
+  # publishers on one topic). default_fps 1000 = effectively no throttle.
+  # The depth image is the 5 Hz throttled compressedDepth published by
+  # vitulus_traversability scripts/terrain_record.sh (topic_tools throttle of
+  # /rtabmap/depth/image_out/compressedDepth); without that script running
+  # the profile records everything except the depth. No size limit here:
+  # for unattended recording use terrain_record.sh (--duration, --max-mb).
+  # Data rate (measured docked 2026-11-08): ~0.2 MB/s, mowing ~0.5-1 MB/s.
+  # ----------------------------------------------------------------
+  - name: "terrain"
+    description: "Terrain — D435 clouds, depth 5 Hz, TF, odometry, IMU, wheels, lidar, mower status"
+    subdir: "terrain"
+    default_fps: 1000.0
+    topics:
+      - /tf
+      - /tf_static
+      - /cloudXYZ
+      - /obstacles_cloud
+      - /bno085/imu
+      - /base/front_left_wheel_state
+      - /base/front_right_wheel_state
+      - /base/rear_left_wheel_state
+      - /base/rear_right_wheel_state
+      - /odometry/odom
+      - /licp/odom
+      - /vo/odom
+      - /scan
+      - /mower/status
+      - /mower_smach/busy
+      - /terrain_rec/depth/compressedDepth
+      - /rtabmap/rgb/camera_info_out
+      - /traversability/local_costmap
+
+  # ----------------------------------------------------------------
   # Template for future recorder types — uncomment and customise:
   # ----------------------------------------------------------------
   # - name: "lidar"
