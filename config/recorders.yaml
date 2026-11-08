@@ -107,6 +107,12 @@ recorders:
       - /odometry/odom
       - /licp/odom
       - /vo/odom
+      # T28: GNSS + raw nav-EKF output + pose owner — so an odometry jump
+      # (x/y/z) can be tied to RTK fix/float, GPS ownership and set_pose
+      - /gnss/fix
+      - /odometry/gps
+      - /odometry/ekf_wheel_nav_odom
+      - /nav_tf/loc_status
       - /scan
       - /mower/status
       - /mower_smach/busy
