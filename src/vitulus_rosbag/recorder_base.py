@@ -4,7 +4,7 @@ BagRecorder — base class for all vitulus_rosbag recorder types.
 Each recorder is independently controlled via three ROS topics:
 
   /<node_ns>/<name>/record    (std_msgs/Bool)    True = start, False = stop
-  /<node_ns>/<name>/set_fps   (std_msgs/Float32) throttle rate in Hz
+  /<node_ns>/<name>/set_fps   (std_msgs/Float32) throttle rate in Hz (<= 0 = no throttle)
   /<node_ns>/<name>/status    (std_msgs/String)  latched status string at 1 Hz
 
 Adding a new recorder type:
@@ -20,6 +20,22 @@ from datetime import datetime
 import rospy
 import rosbag
 from std_msgs.msg import Bool, Float32, String
+
+
+def throttle_allows(last, now, fps) -> bool:
+    """FPS throttle of one topic: may a message received at ``now`` be written?
+
+    last : time of the last written message of the topic (rospy.Time) or None
+    now  : receive time of this message (rospy.Time)
+    fps  : limit in Hz; ``fps <= 0`` = no limit (every message is written)
+
+    With a limit, a message closer than 1/fps after the last written one is
+    dropped.  Time going back (sim time reset, bag loop) never blocks writing.
+    """
+    if fps <= 0.0 or last is None:
+        return True
+    dt = (now - last).to_sec()
+    return dt < 0.0 or dt >= 1.0 / fps
 
 
 class BagRecorder:
@@ -137,15 +153,19 @@ class BagRecorder:
             self.stop()
 
     def _cb_set_fps(self, msg: Float32):
-        new_fps = max(0.1, float(msg.data))
-        self.fps = new_fps
-        rospy.loginfo(f"[vitulus_rosbag/{self.name}] FPS set to {self.fps:.2f}")
+        value = float(msg.data)
+        # <= 0 = no throttle; a positive value keeps the old 0.1 Hz floor
+        self.fps = 0.0 if value <= 0.0 else max(0.1, value)
+        rospy.loginfo(f"[vitulus_rosbag/{self.name}] FPS set to {self._fps_text()}")
+
+    def _fps_text(self) -> str:
+        return "unlimited" if self.fps <= 0.0 else f"{self.fps:.1f}"
 
     def _publish_status(self, _event):
         with self._lock:
             if self._recording and self._bag is not None:
                 bag_name = os.path.basename(self._bag.filename)
-                status = f"recording | fps={self.fps:.1f} | {bag_name}"
+                status = f"recording | fps={self._fps_text()} | {bag_name}"
             else:
                 status = "idle"
         self._pub_status.publish(status)
@@ -178,8 +198,7 @@ class BagRecorder:
                 return
 
             # FPS throttle ------------------------------------------------
-            last = self._last_written.get(topic)
-            if last is not None and (now - last).to_sec() < 1.0 / self.fps:
+            if not throttle_allows(self._last_written.get(topic), now, self.fps):
                 return
             self._last_written[topic] = now
 

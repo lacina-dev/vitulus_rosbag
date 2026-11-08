@@ -70,7 +70,7 @@ Each recorder exposes three topics under `/<node_namespace>/<name>/`:
 | Topic | Type | Purpose |
 |-------|------|---------|
 | `/<ns>/<name>/record`  | `std_msgs/Bool`   | `true` = start, `false` = stop |
-| `/<ns>/<name>/set_fps` | `std_msgs/Float32`| Throttle rate in Hz |
+| `/<ns>/<name>/set_fps` | `std_msgs/Float32`| Throttle rate in Hz; `<= 0` = no throttle (every message) |
 | `/<ns>/<name>/status`  | `std_msgs/String` | Latched status string (published at 1 Hz) |
 
 Default namespace: `/vitulus_rosbag`.
@@ -175,7 +175,7 @@ The new recorder is then controlled at `/vitulus_rosbag/lidar/record`, etc.
 | `node_namespace` | `vitulus_rosbag` | ROS topic prefix |
 | `recorders[].name` | — | Short identifier (used in topic names and file names) |
 | `recorders[].subdir` | `name` | Sub-directory under `rosbag_base_dir` |
-| `recorders[].default_fps` | `1.0` | Initial FPS throttle (changeable at runtime) |
+| `recorders[].default_fps` | `1.0` | Initial FPS throttle (changeable at runtime); per topic, a message closer than 1/fps after the last written one is dropped; `0` (or negative) = no throttle |
 | `recorders[].type` | `BagRecorder` | Fully-qualified Python class path |
 | `recorders[].topics` | — | List of ROS topics to record |
 

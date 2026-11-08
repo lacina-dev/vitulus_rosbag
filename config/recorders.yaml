@@ -80,7 +80,9 @@ recorders:
   #   stop  : rostopic pub /vitulus_rosbag/terrain/record std_msgs/Bool "data: false"
   # NOTE: recorder_base throttles EVERY topic to default_fps and drops
   # messages closer than 1/fps apart, which would lose /tf messages (many
-  # publishers on one topic). default_fps 1000 = effectively no throttle.
+  # publishers on one topic). default_fps 0 = no throttle (every message);
+  # 1000 was not enough (it still dropped messages < 1 ms apart: 52/606 /tf,
+  # 2/4 /tf_static, 137/946 IMU in the 2026-11-08 dry-run bag).
   # The depth image is the 5 Hz throttled compressedDepth published by
   # vitulus_traversability scripts/terrain_record.sh (topic_tools throttle of
   # /rtabmap/depth/image_out/compressedDepth); without that script running
@@ -91,7 +93,7 @@ recorders:
   - name: "terrain"
     description: "Terrain — D435 clouds, depth 5 Hz, TF, odometry, IMU, wheels, lidar, mower status"
     subdir: "terrain"
-    default_fps: 1000.0
+    default_fps: 0
     topics:
       - /tf
       - /tf_static
